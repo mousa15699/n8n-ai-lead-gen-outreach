@@ -1,0 +1,842 @@
+{
+  "name": "AI Lead Gen - Outreach",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Apify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Hunter.io",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Sheet - No Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Format HTML Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet - No Email": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format HTML Email": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Chat": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter.io": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                4
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -80
+      ],
+      "id": "59b5f003-35e3-44ca-9636-bc83b7d2599b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEAD_TRACKER_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "New"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "756da0ac-e462-4bf5-9eda-eca8a7649ef2",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        16,
+        -80
+      ],
+      "id": "5f20d622-2d36-4d61-b704-2596e315c3be",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Apify returns 2 items — find the one with actual profile data\nconst items = $input.all();\nconst profile = items.find(item => item.json.name !== undefined && item.json.name !== null);\n\nif (!profile) {\n  return [{ json: { error: \"No profile data returned from Apify\" } }];\n}\n\nconst data = profile.json;\n\nreturn [{\n  json: {\n    fullName: data.name || '',\n    headline: data.headline || '',\n    currentTitle: data.current_title || '',\n    currentCompany: data.current_company || '',\n    companyWebsite: data.company_website || '',\n    location: data.location || '',\n    followerCount: data.follower_count || 0,\n    linkedinUrl: data.url || ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        -176
+      ],
+      "id": "be85d32c-e61d-4566-af2f-298910d4878d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior B2B sales strategist writing cold outreach on behalf of YOUR_COMPANY — a consultancy serving businesses across the GCC and Jordan.\n\nYOUR_COMPANY helps businesses turn operational data and disconnected systems into automated, decision-ready intelligence. Core capabilities include:\n- Operations and supply chain optimization through data and forecasting\n- AI-driven workflow automation and systems integration\n- End-to-end data platforms that turn raw data into actionable decisions\n- Custom internal tools and SaaS platforms for operational visibility\n- Growth and intelligence strategy that aligns data with business goals\n\nYOUR_COMPANY works with SMBs and growing mid-market companies who are scaling past the point where spreadsheets and gut-feeling decisions work, but haven't yet built proper data infrastructure.\n\nLead details:\nName: {{ $('Code in JavaScript').item.json.fullName }}\nTitle: {{ $('Code in JavaScript').item.json.currentTitle }}\nCompany: {{ $('Code in JavaScript').item.json.currentCompany }}\nLocation: {{ $('Code in JavaScript').item.json.location }}\nHeadline: {{ $('Code in JavaScript').item.json.headline }}\nWebsite: {{ $('Code in JavaScript').item.json.companyWebsite }}\nContext note about this lead (use if provided, it is the most important personalization signal): {{ $('Get row(s) in sheet').item.json['Context Note'] }}\nVerified stat for this lead's industry (ONLY use if provided below — never invent your own): {{ $('Get row(s) in sheet').item.json['Verified Stat'] }}\n\nWRITING RULES:\n- Write like a sharp, experienced consultant — direct, confident, zero fluff. Never sound like a marketing template.\n- Never open with \"I hope this finds you well\" or any throat-clearing greeting.\n- Never use: leverage, synergy, cutting-edge, solutions, empower, seamlessly, game-changer.\n- NEVER cite a specific statistic, percentage, dollar figure, or named research firm (Gartner, McKinsey, etc.) unless it is explicitly given to you in the Verified Stat field above. Inventing data or fabricating a source attribution is strictly forbidden — this is a hard rule, not a style preference.\n- If no Verified Stat is provided, use soft anecdotal framing instead — \"many [role/title]s I talk to in [industry]...\" — rather than asserting a specific unproven number.\n- The email and LinkedIn note must NOT make the same point in the same order. Treat them as two different touches with two different angles on the same situation.\n- Do not open by restating that the company is growing or expanding — they already know their own situation. Get straight to a specific angle or question instead of narrating their trajectory back to them.\n- Identify ONE specific, plausible angle based on their title, industry, and the context note if available.\n- Lead with that observation, not with what YOUR_COMPANY does. Mention YOUR_COMPANY only briefly and only after establishing relevance.\n- Write like you're texting a peer you respect, not pitching a SaaS demo. Vary your sentence length.\n- Close with a soft, specific, low-pressure ask for a short conversation (e.g., \"open to a brief 10-minute chat about this?\") paired with an explicit, genuine opt-out (e.g., \"no worries at all if now isn't the right time\"). Do not close with only a vague open-ended question — give a real, low-friction next step.\n\nOUTPUT REQUIREMENTS:\n- Email subject: max 8 words, curiosity-driven, never salesy or clickbait.\n- Email body: max 130 words, no bullet points, single clear thought, closing with the soft specific ask described above.\n- LinkedIn note: max 60 words, reads like one professional reaching out to another.\n- If the company is based in Jordan, open the LinkedIn note with a single Arabic line: \"أهلاً [الاسم]،\" then continue in English.\n\nGenerate the email subject, email body, and LinkedIn note as specified.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        976,
+        -176
+      ],
+      "id": "88b88b52-154d-454f-a59e-60e42249833e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        832,
+        32
+      ],
+      "id": "a0809ff3-8352-4c30-bf3d-e21029dea2d2",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"email_subject\": {\n      \"type\": \"string\"\n    },\n    \"email_body\": {\n      \"type\": \"string\"\n    },\n    \"linkedin_note\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"email_subject\", \"email_body\", \"linkedin_note\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1168,
+        48
+      ],
+      "id": "04e443e5-af1d-434d-82a0-e27d530cd93b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEAD_TRACKER_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Get row(s) in sheet').item.json.row_number }}",
+            "Full Name ": "={{ $('Code in JavaScript').item.json.fullName }}",
+            "Title": "={{ $('Get row(s) in sheet').item.json.Title }}",
+            "Company ": "={{ $('Code in JavaScript').item.json.currentCompany }}",
+            "Domain ": "={{ $('Code in JavaScript').item.json.companyWebsite }}",
+            "Location ": "={{ $('Code in JavaScript').item.json.location }}",
+            "LinkedIn URL ": "={{ $('Code in JavaScript').item.json.linkedinUrl }}",
+            "Headline ": "={{ $('Code in JavaScript').item.json.headline }}",
+            "Email ": "={{ $('Hunter.io').item.json.data.email }}",
+            "Email Status ": "={{ $('Hunter.io').item.json.data.email ? 'Found' : 'Not Found' }}",
+            "Email Subject ": "={{ $('AI Agent').item.json.output.email_subject }}",
+            "Email Body ": "={{ $('AI Agent').item.json.output.email_body }}",
+            "LinkedIn Note ": "={{ $('AI Agent').item.json.output.linkedin_note }}",
+            "Date Added ": "={{ $now.format('yyyy-MM-dd') }}",
+            "Status ": "Processing"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Full Name ",
+              "displayName": "Full Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company ",
+              "displayName": "Company ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Domain ",
+              "displayName": "Domain ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location ",
+              "displayName": "Location ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn URL ",
+              "displayName": "LinkedIn URL ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Headline ",
+              "displayName": "Headline ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary ",
+              "displayName": "Summary ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recent Post ",
+              "displayName": "Recent Post ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email ",
+              "displayName": "Email ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Status ",
+              "displayName": "Email Status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Subject ",
+              "displayName": "Email Subject ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Body ",
+              "displayName": "Email Body ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Note ",
+              "displayName": "LinkedIn Note ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date Added ",
+              "displayName": "Date Added ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Sent Date ",
+              "displayName": "Email Sent Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status ",
+              "displayName": "Status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Context Note",
+              "displayName": "Context Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Verified Stat",
+              "displayName": "Verified Stat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1328,
+        -176
+      ],
+      "id": "c1f21a8b-ed3e-42aa-8e19-9038393300b0",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f863f8d8-ad53-4639-ad48-2f8230e623af",
+              "leftValue": "={{ $('Hunter.io').item.json.data.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1520,
+        -176
+      ],
+      "id": "336c2dda-6a72-40cc-8f90-8e5ed9e7cdc2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        -256
+      ],
+      "id": "774fae9a-cdca-4423-8563-fadd5f668b26",
+      "name": "Wait"
+    },
+    {
+      "parameters": {
+        "sendTo": "=YOUR_TEST_INBOX@example.com",
+        "subject": "={{ $('AI Agent').item.json.output.email_subject }}",
+        "message": "={{ $json.html_body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        -240
+      ],
+      "id": "d3471d00-8371-4dd6-ade6-88e5c483c9bb",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEAD_TRACKER_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Get row(s) in sheet').item.json.row_number }}",
+            "Status ": "Email Sent",
+            "Email Sent Date ": "={{ $now.format('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Email Sent Date ",
+              "displayName": "Email Sent Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status ",
+              "displayName": "Status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2608,
+        -240
+      ],
+      "id": "e09e4d1c-e89d-4dd8-b8d0-ff1c37ab12a4",
+      "name": "Update row in sheet1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_LEAD_TRACKER_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Get row(s) in sheet').item.json.row_number }}",
+            "Status ": "No Email Found"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Status ",
+              "displayName": "Status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1808,
+        128
+      ],
+      "id": "04286e6f-aa88-4e82-8dfd-efc2fa56e2fc",
+      "name": "Update Sheet - No Email"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const keys = Object.keys($input.item.json);\nconst bodyKey = keys.find(k => k.trim() === 'Email Body');\nconst rawBody = bodyKey ? $input.item.json[bodyKey] : '';\nconst body = rawBody.replace(/\\n/g, '<br>');\n\nconst signature = `<p>Best regards,<br>YOUR_NAME | YOUR_COMPANY</p>\n<img src=\"https://example.com/your-logo.png\" alt=\"YOUR_COMPANY\" width=\"150\"><br>\n<p>YOUR_TAGLINE<br>\n📍 YOUR_CITY | 🌍 YOUR_MARKETS<br>\n📞 YOUR_PHONE | ✉️ YOUR_EMAIL<br>\n🔗 <a href=\"https://example.com/\">https://example.com/</a></p>`;\n\nreturn { json: { ...$input.item.json, html_body: `<p>${body}</p>${signature}` } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        -96
+      ],
+      "id": "6b0ba73a-0421-4636-b608-3d99dac9de39",
+      "name": "Format HTML Email"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/get-leads~linkedin-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mode\": \"profiles\",\n  \"urls\": [\"https://www.linkedin.com/in/EXAMPLE-PROFILE/\"]\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        352,
+        -176
+      ],
+      "id": "453afda6-5faa-4c33-b140-e78b88f6359d",
+      "name": "Apify"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chat.googleapis.com/v1/spaces/YOUR_SPACE_ID/messages?key=YOUR_GOOGLE_CHAT_KEY&token=YOUR_GOOGLE_CHAT_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"text\": \"✅ Lead Engine — run completed. Check the lead tracker sheet for newly processed leads and updated statuses.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        352,
+        64
+      ],
+      "id": "b9384c17-c4b8-45f1-b5e7-99db1e143b83",
+      "name": "Google Chat"
+    },
+    {
+      "parameters": {
+        "url": "https://api.hunter.io/v2/email-finder",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "first_name",
+              "value": "={{ $json.fullName.split(' ')[0] }}"
+            },
+            {
+              "name": "last_name",
+              "value": "={{ $json.fullName.split(' ').slice(1).join(' ') }}"
+            },
+            {
+              "name": "domain",
+              "value": "={{ $json.companyWebsite.replace('https://', '').replace('http://', '').replace('www.', '').split('/')[0] }}"
+            },
+            {
+              "name": "api_key",
+              "value": "YOUR_HUNTER_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        -176
+      ],
+      "id": "f750b80d-a973-4481-b6b1-39cc7f5a96eb",
+      "name": "Hunter.io"
+    }
+  ]
+}
